@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "cycleId": "demo",
+  "revisions": [
+    {
+      "version": 1,
+      "cycleId": "demo",
+      "revision": 1,
+      "goal": "Проверка импорта",
+      "exercises": [
+        {
+          "id": "front-lever",
+          "name": "Front lever",
+          "technique": null,
+          "video": null
+        },
+        {
+          "id": "handstand",
+          "name": "Стойка на руках",
+          "technique": null
+        },
+        {
+          "id": "planche",
+          "name": "Planche",
+          "technique": null
+        },
+        {
+          "id": "l-sit",
+          "name": "L-sit",
+          "technique": null
+        }
+      ],
+      "sessions": [
+        {
+          "sessionId": "s1",
+          "date": "2030-01-03",
+          "week": 1,
+          "blocks": [
+            {
+              "name": "ОФП",
+              "items": [
+                {
+                  "itemId": "a",
+                  "exerciseId": "front-lever",
+                  "variant": "tuck",
+                  "sets": 2,
+                  "holdSec": [
+                    4,
+                    6
+                  ],
+                  "notes": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "sessionId": "s1",
+      "date": "2030-01-03",
+      "revision": 1,
+      "status": "completed",
+      "before": null,
+      "sleepHours": null,
+      "bodyKg": null,
+      "after": null,
+      "rpe": null,
+      "deviation": null,
+      "reason": null,
+      "notes": null,
+      "results": [
+        {
+          "itemId": "a",
+          "exerciseId": "front-lever",
+          "variant": "tuck",
+          "support": null,
+          "quality": null,
+          "pain": null,
+          "sets": [
+            {
+              "holdSec": 4
+            },
+            {
+              "holdSec": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
