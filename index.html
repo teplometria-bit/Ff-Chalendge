@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClimbLog</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClimbLog — дневник тренировок скалолаза</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d0e17;color:#f5f5fa;font:15px/1.5 "Segoe UI",sans-serif}aside{position:fixed;inset:0 auto 0 0;width:220px;background:#121320;border-right:1px solid #24263b;padding:32px 16px}header,button,.row{display:flex;align-items:center;gap:10px}header{font-size:24px;font-weight:750;letter-spacing:-1px;margin:0 10px 44px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}header svg{width:34px;height:34px;color:#a78bfa}main{margin-left:220px;padding:36px 5% 100px}article{max-width:890px;margin:auto}button,input,select{font:inherit;color:inherit;background:#24263b;border:0;border-radius:11px;padding:11px 14px;min-width:0}button{cursor:pointer;justify-content:center;font-weight:600}button:hover{filter:brightness(1.24)}nav button{justify-content:start;width:100%;padding:14px;background:none;color:#a0a3bd;margin:5px 0}nav .on{background:#30264f;color:#c3a6ff}.row{justify-content:space-between;flex-wrap:wrap}.panel,details,.hero{background:#181a29;border:1px solid #2b2d42;border-radius:18px;margin:12px 0;padding:18px}.hero{background:#211e43 url(peaks.svg) right bottom/auto 100% no-repeat;padding:26px;overflow:hidden}.hero h2{margin:6px 0;font-size:26px;text-shadow:0 1px 6px #111}h1,h2,p{margin:6px 0 14px}h1{font-size:28px;letter-spacing:-.8px}h2{font-size:19px}small,label,.muted{color:#b0b4ce;font-size:14px}em{font-style:normal;color:#60c8ff;font-size:12px;letter-spacing:1.4px;font-weight:bold}.week,.month,.grid{display:grid;gap:8px;grid-template-columns:repeat(7,minmax(0,1fr));margin:14px 0}.grid{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}.week button,.month button{flex-direction:column;gap:2px;padding:8px 0;background:#181a29}.week b{font-size:19px}.on.day,.primary{background:linear-gradient(115deg,#b49aff,#8bbcff);color:#121327}.on small{color:inherit}i{height:5px;width:5px;border-radius:50%;background:var(--dot,transparent)}.ok{color:#45e6ad}summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:13px}summary::-webkit-details-marker{display:none}summary:after{content:'⌄';color:#b6a4ef;font-size:20px}details[open]>summary:after{transform:rotate(180deg)}.grow{flex:1;min-width:0}strong{font-size:17px}.badge{background:#30294c;color:#c4a5ff;padding:12px;border-radius:14px;display:flex}.line{border-top:1px solid #30324a;padding:12px 0;margin-top:12px}input,select{width:100%;display:block;margin-top:4px;color-scheme:dark}input:focus{outline:2px solid #a78bfa}.wide{width:100%;margin-top:12px}.tag{font-size:12px;border-radius:20px;background:#292540;color:#cdbaff;padding:5px 10px}article{overflow-wrap:anywhere}progress{accent-color:#a78bfa;width:110px}#msg{color:#ffbf75}dialog{background:#181a29;color:white;border:1px solid #555477;border-radius:18px;width:min(430px,94vw)}dialog::backdrop{background:#070917cc}
 @media(max-width:760px){aside{position:static;width:auto;padding:12px;background:none;border:0}header{margin:0;font-size:21px}nav{position:fixed;bottom:0;left:0;right:0;display:flex;z-index:5;background:#141523;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #303149}nav button{flex-direction:column;gap:4px;font-size:10px;padding:9px 0;flex:1}nav .on{background:none}main{margin:0;padding:0 12px 115px}.week,.month{gap:4px}.hero{padding:16px;background-position:60% bottom;box-shadow:inset 110px 0 70px #211e43}.hero h2{font-size:21px}h1{font-size:22px}.panel,details{padding:13px}.badge{padding:9px}strong{font-size:15px}summary{gap:8px}small{font-size:12px}.week b{font-size:16px}summary .tag{display:none}}
@@ -18,7 +18,39 @@
 textarea{width:100%;background:#0d0e17;color:white;font:inherit}
 input:invalid{outline:2px solid #fb7185}
 #msg:not(:empty){padding:12px;border-radius:12px;background:#382331;max-width:890px;margin:0 auto 16px}
-</style>
+html{color-scheme:dark;scroll-padding-bottom:155px}
+button,summary{touch-action:manipulation;min-height:44px}
+:focus-visible{outline:2px solid #bca4ff;outline-offset:3px}
+small,label,.muted,nav button{color:#c3c7e2}
+input,select,table,.meter,.set{font-variant-numeric:tabular-nums}
+input,select{font-size:16px;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.chips span{background:#282b43;border-radius:7px;padding:4px 8px;color:#dce3ff;font-size:14px}
+.controls{border-top:1px solid #35384d;margin-top:12px;padding-top:10px}
+.fold,.trend{border:none;border-top:1px solid #34364b;border-radius:0;padding:4px 0;margin:10px 0 0;background:none}
+.fold summary,.trend summary{justify-content:space-between;color:#cdbaff}
+.sets{margin:12px 0;container-type:inline-size}
+.set{display:grid;grid-template-columns:26px repeat(var(--cols),minmax(0,1fr)) 44px;gap:6px;align-items:center;margin:6px 0}
+.set input{padding:7px;margin:0}
+.set button{font-size:20px;padding:4px;color:#ffc0c9}
+.headings{color:#c3c7e2;font-size:14px;align-items:end}
+.set label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container(max-width:650px){
+ .headings{display:none}
+ .set:not(.headings){grid-template-columns:repeat(auto-fit,minmax(106px,1fr));padding:10px 0;border-bottom:1px solid #34364b;align-items:end}
+ .set b{grid-column:1/-1;grid-row:1;align-self:center}
+ .set b:before{content:"Подход "}
+ .set button{grid-row:1;grid-column:-2/-1;justify-self:end;width:44px}
+ .set label span{position:static;clip-path:none;width:auto;height:auto}
+}
+.finish{position:sticky;bottom:0;z-index:3;padding:10px 0;background:#0d0e17f5;border-top:1px solid #35384d}
+.finish button{width:100%;min-height:48px}
+@media(max-width:760px){
+ .finish{bottom:calc(75px + env(safe-area-inset-bottom))}
+ nav button{font-size:11px;overflow-wrap:anywhere}
+ small,table,td small{font-size:13px}
+}
+.welcome{max-width:560px;margin:5vh auto;padding:clamp(20px,4vw,40px)}.welcome h1{line-height:1.2;text-wrap:balance}.welcome p{margin:20px 0;font-size:16px}</style>
 <aside><header><svg viewBox="0 0 32 32"><path d="M2 26 14 5l6 10 3-5 8 16H2m9 0 9-11M9 14l5 3 4-5" stroke-width="3"/></svg>ClimbLog</header><nav></nav></aside>
 <main><article></article><p id="msg" role="alert"></p></main><dialog><div></div><button class="wide" onclick="this.parentNode.close()">Закрыть</button></dialog>
 <input type=file hidden id="upload" accept=".json" style="display:none"><script src="app.js"></script></html>

@@ -57,7 +57,7 @@ function loadJournal(){
    return data
   }
  }catch{protectJournal()}
- return {cycles:[demo()],active:0,day:today}
+ return {cycles:[demo()],active:0,day:today,welcome:true}
 }
 function protectJournal(){
  protectedStorage=true
@@ -73,12 +73,15 @@ let c,p,session,log,items,lib
 function save(){if(protectedStorage)return
  try{localStorage.setItem('climblog.v1',JSON.stringify(db));$('#msg').textContent=''}
  catch{$('#msg').textContent='Не удалось сохранить изменения. Экспортируй журнал перед закрытием страницы.'}}
-function openDay(day){db.day=day;month=day.slice(0,7)+'-01';save();go(0)}
+function openDay(day){delete db.welcome;db.day=day;month=day.slice(0,7)+'-01';save();go(0)}
 function go(n){tab=n;render();scrollTo(0,0)}
 function modal(html){$('dialog div').innerHTML=html;$('dialog').showModal()}
 const btn=(title,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+title+'</button>'
 const fields=o=>Object.keys(labels).filter(k=>o?.[k]!==undefined&&o[k]!==''&&o[k]!=null).map(k=>labels[k]+' '+esc([o[k]].flat().join('–'))).join(' · ')
-const plan=o=>[o.sets?esc(o.sets)+' подх.':'',fields(o)].filter(Boolean).join(' · ')||'Свободный ввод'
+function plan(o){
+ const parts=[o.sets?esc(o.sets)+' подх.':'',...fields(o).split(' · ')].filter(Boolean)
+ return parts.length?parts.map(t=>'<span>'+t+'</span>').join(''):'Свободный ввод'
+}
 const measured=o=>['reps','holdSec','workSec','routes','minutes','attempts','sends'].some(k=>o?.[k]>0)
 const rows=r=>(r?.sets||[r?.summary]).filter(measured)
 const fact=r=>rows(r).map(fields).join(' / ')
@@ -114,7 +117,7 @@ function trend(x){
    return '<div class="spark"><div class="row"><b>'+labels[k]+'</b><small>За последний раз '+(delta>0?'+':'')+delta+'</small></div>'+
     '<svg viewBox="0 0 260 84" role="img" aria-label="'+labels[k]+' '+values.join(', ')+'"><polyline points="'+coords.join(' ')+'"/>'+dots+'</svg></div>'
  }).join('')
- return charts?'<details class="trend" open><summary>Динамика</summary>'+charts+'</details>':'<p class="muted">Для графика нужны два сопоставимых результата.</p>'
+ return charts?'<details class="trend"><summary>Динамика</summary>'+charts+'</details>':'<p class="muted">Здесь появится динамика после двух сопоставимых тренировок.</p>'
 }
 function history(){return db.cycles.filter(x=>(x.p.cycleId.startsWith('preview')||p.cycleId.startsWith('preview')?x===c:true)).flatMap(x=>x.logs.flatMap(l=>l.results.filter(fact).map(r=>({r,date:l.date,name:x.p.exercises.find(e=>e.id===r.exerciseId)?.name||r.name})))).sort((a,b)=>b.date.localeCompare(a.date))}
 function metrics(r){
@@ -167,7 +170,7 @@ const ex=x=>lib.find(e=>e.id===x.exerciseId)
 function info(i){const e=lib[i];modal('<h2>'+esc(e.name)+'</h2><p>'+esc(e.technique||'Описание пока не добавлено')+'</p>'+esc(e.description))}
 function card(x,i){
  const e=ex(x),r=find(x),done=fact(r)
- return '<details id="card'+i+'"><summary><span class="badge">'+ic(done?6:['Лазание','MoonBoard'].includes(e.type)?5:2)+'</span><div class="grow"><strong>'+esc(x.title||e.name)+(x.grip?' · '+esc(x.grip):'')+'</strong>'+(x.task?'<p>'+esc(x.task)+'</p>':'<br>')+'<small>'+plan(x)+'</small><div class="ok" id="val'+i+'">'+done+'</div></div><span class="tag">'+esc(x.block)+'</span></summary><div id="compare'+i+'">'+comparison(x)+'</div>'+btn('Техника','info('+lib.indexOf(e)+')')+'<div id="form'+i+'">'+form(x,i)+'</div><div id="trend'+i+'">'+trend(x)+'</div></details>'
+ return '<details id="card'+i+'"><summary><span class="badge">'+ic(done?6:['Лазание','MoonBoard'].includes(e.type)?5:2)+'</span><div class="grow"><strong>'+esc(x.title||e.name)+(x.grip?' · '+esc(x.grip):'')+'</strong>'+(x.task?'<p>'+esc(x.task)+'</p>':'<br>')+'<div class="chips">'+plan(x)+'</div><div class="ok" id="val'+i+'">'+done+'</div></div><span class="tag">'+esc(x.block)+'</span></summary><div class="row controls"><em>Результат</em>'+btn('Техника','info('+lib.indexOf(e)+')')+'</div><div id="form'+i+'">'+form(x,i)+'</div><details class="fold"><summary>Сравнить результаты</summary><div id="compare'+i+'">'+comparison(x)+'</div></details><div id="trend'+i+'">'+trend(x)+'</div></details>'
 }
 const integers=['count','sets','routes','attempts','sends','reps']
 function limits(k){
@@ -190,9 +193,14 @@ function checkInputs(){
 function form(x,i){
  const r=find(x), keys=specs[ex(x).type]||specs.ОФП
  function input(k,j,o){const num=!['maxGrade','side','grade','grip','variant','support','quality','notes'].includes(k)
- return '<label>'+labels[k]+'<input '+(num?'type="number" '+limits(k):'')+' value="'+esc(o?.[k]??defaults(x)[k])+'" oninput="record('+i+','+j+',\''+k+'\',this)"></label>'}
- const row=(o,j)=>'<div class="grid">'+[...(j<0?['count']:[]),...keys,'rpe'].map(k=>input(k,j,o)).join('')+'</div>'
- return (r?.sets?r.sets.map((o,j)=>'<div class="line row">Подход '+(j+1)+btn('Убрать','change('+i+','+j+')')+'</div>'+row(o,j)).join('')+btn('+ Подход','change('+i+',-1)'):row(r?.summary,-1)+btn('По подходам','change('+i+',-1)'))+input('notes',-2,r)
+ return '<label><span>'+labels[k]+'</span><input name="'+k+'" autocomplete="off" '+(num?'type="number" '+limits(k):'')+' value="'+esc(o?.[k]??defaults(x)[k])+'" oninput="record('+i+','+j+',\''+k+'\',this)"></label>'}
+ const cols=[...keys,'rpe']
+ const quick='<div class="grid">'+['count',...cols].map(k=>input(k,-1,r?.summary)).join('')+'</div>'+btn('По подходам','change('+i+',-1)')
+ const table=r?.sets?'<div class="sets" style="--cols:'+cols.length+'">'+
+  '<div class="set headings"><span>№</span>'+cols.map(k=>'<span>'+labels[k]+'</span>').join('')+'<span></span></div>'+
+  r.sets.map((o,j)=>'<div class="set"><b>'+(j+1)+'</b>'+cols.map(k=>input(k,j,o)).join('')+
+   '<button aria-label="Удалить подход '+(j+1)+'" onclick="change('+i+','+j+')">×</button></div>').join('')+'</div>'+btn('+ Подход','change('+i+',-1)'):''
+ return (table||quick)+'<details class="fold"><summary>Комментарий</summary>'+input('notes',-2,r)+'</details>'
 }
 function defaults(x){return Object.fromEntries(['variant','grip','edgeMm','support','side'].filter(k=>x[k]!=null).map(k=>[k,x[k]]))}
 function ensure(i){
@@ -204,13 +212,13 @@ function ensure(i){
 function refresh(i){if(!log.results.some(fact))log.status='draft';save();$('#val'+i).innerHTML=fact(find(items[i]));$('#total').innerHTML=meter(items,true)
  const block=$('#card'+i).closest('.block')
  block.querySelector('.blockMeter').innerHTML=meter(items.filter(x=>x.group===items[i].group))
- const folded=$('#trend'+i+' details')?.open===false
+ const expanded=$('#trend'+i+' details')?.open===true
  $('#trend'+i).innerHTML=trend(items[i])
- if(folded&&$('#trend'+i+' details'))$('#trend'+i+' details').open=false
+ if(expanded&&$('#trend'+i+' details'))$('#trend'+i+' details').open=true
   $('#compare'+i).innerHTML=comparison(items[i])
   if($('#report')&&log.status==='draft'){
    $('#report').nextElementSibling?.remove()
-   $('#report').outerHTML=btn('Завершить тренировку','finish()','primary wide')
+   $('#report').outerHTML=finishBar()
   }
   if($('#report'))$('#report').innerHTML=report()}
 function record(i,j,k,el){
@@ -228,11 +236,24 @@ function change(i,j){
  const r=ensure(i)
  if(!r.sets){const {count,...rest}=r.summary;r.sets=Array.from({length:Math.min(100,Math.max(1,count||1))},()=>({...rest}));delete r.summary}
  else if(j<0)r.sets.push(defaults(items[i]))
- else {r.sets.splice(j,1);if(!r.sets.length){delete r.sets;r.summary=defaults(items[i])}}
+ else {
+  const status=log.status
+  const [removed]=r.sets.splice(j,1)
+  if(!r.sets.length){delete r.sets;r.summary=defaults(items[i])}
+  modal('<h2>Подход № '+(j+1)+' удалён</h2><button class="primary wide" id="undo">Отменить удаление</button>')
+  $('#undo').onclick=()=>{
+   $('dialog').close()
+   if(!r.sets){delete r.summary;r.sets=[]}
+   r.sets.splice(j,0,removed)
+   log.status=status
+   save();render()
+   $('#card'+i).open=true
+  }
+ }
  $('#form'+i).innerHTML=form(items[i],i);refresh(i)
 }
 function add(){
- modal('<h2>Вне плана</h2><select id="pick">'+lib.map((e,i)=>'<option value="'+i+'">'+esc(e.name)+'</option>').join('')+'</select>'+btn('Добавить','extra()','wide primary')+'<h2 class="line">Новое упражнение</h2><label>Название<input id="newName"></label><label>Тип<select id="newType">'+Object.keys(specs).map(k=>'<option>'+k+'</option>').join('')+'</select></label><label>Техника<input id="newTip"></label>'+btn('Создать и добавить','createExercise()','wide'))
+ modal('<h2>Вне плана</h2><select aria-label="Выбрать упражнение" id="pick">'+lib.map((e,i)=>'<option value="'+i+'">'+esc(e.name)+'</option>').join('')+'</select>'+btn('Добавить','extra()','wide primary')+'<h2 class="line">Новое упражнение</h2><label>Название<input id="newName"></label><label>Тип<select id="newType">'+Object.keys(specs).map(k=>'<option>'+k+'</option>').join('')+'</select></label><label>Техника<input id="newTip"></label>'+btn('Создать и добавить','createExercise()','wide'))
 }
 function createExercise(){
  const name=$('#newName').value.trim()
@@ -251,14 +272,21 @@ function finish(){if(!checkInputs())return
  if(!items.some(x=>fact(find(x))))return modal('Сначала запиши результат.')
  log.status='completed';save();render();$('#report').scrollIntoView()}
 
+function finishBar(){return '<div class="finish">'+btn('Завершить тренировку','finish()','primary')+'</div>'}
 function dayView(){
+ if(db.welcome)return '<section class="panel welcome"><h1>ClimbLog — дневник тренировок скалолаза</h1>'+
+ '<p>Следуй программе, записывай результаты и отслеживай прогресс в одном месте.</p>'+
+ '<p class="muted">Загрузи тренировочную программу из ChatGPT или познакомься с приложением на примере демонстрационной тренировки.</p>'+
+ btn('Загрузить программу','upload.click()','primary wide')+
+ btn('Открыть демотренировку','openDay(today)','wide')+'</section>'
  return '<div class="row"><h1>'+fmt(db.day,{month:'long',year:'numeric'}).replace(/^./,s=>s.toUpperCase())+'</h1>'+btn(ic(1)+' Календарь','go(1)')+'</div>'+days(shift(db.day,-((date(db.day).getDay()+6)%7)),7)+
- '<div class="hero"><em>'+(p.cycleId==='preview'?'ДЕМО  /  ':'')+(session?'НЕДЕЛЯ '+esc(session.week):'ОТДЫХ')+'</em><h2>'+esc(session?p.goal:'День отдыха')+'</h2>'+fmt(db.day)+' · <span id="total">'+meter(items,true)+'</span></div>'+
- '<div class="row"><h2>Упражнения</h2>'+btn('＋ Вне плана','add()')+'</div>'+grouped()+
- (log.status==='completed'?'<div class="panel" id="report">'+report()+'</div>'+assistantTools():items.length?btn('Завершить тренировку','finish()','primary wide'):'')
+ '<div class="hero"><em>'+(p.cycleId==='preview'?'ДЕМО  /  ':'')+(session?'НЕДЕЛЯ '+esc(session.week):'ОТДЫХ')+'</em><h2>'+esc(session?p.goal:'День отдыха')+'</h2>'+fmt(db.day)+(items.length?' · ':'')+'<span id="total">'+meter(items,true)+'</span></div>'+
+ (!session&&!items.length?'<p>Сегодня тренировки по плану нет. Отдыхай или добавь внеплановую активность.</p>':'')+
+ '<div class="row"><h2>Упражнения</h2>'+btn('Добавить упражнение','add()')+'</div>'+grouped()+
+ (log.status==='completed'?'<div class="panel" id="report">'+report()+'</div>'+assistantTools():items.length?finishBar():'')
 }
 function move(n){let d=date(month);d.setMonth(d.getMonth()+n);month=iso(d);render()}
-function cycles(){return '<h1>Циклы</h1>'+db.cycles.map((x,i)=>btn(esc(x.p.goal)+' · '+esc(x.p.cycleId),'activate('+i+')','wide '+(c===x?'primary':''))).join('')+'<div class="panel"><div class="row">'+btn('←','move(-1)')+fmt(month,{month:'long',year:'numeric'})+btn('→','move(1)')+'</div>'+days(month,new Date(date(month).getFullYear(),date(month).getMonth()+1,0).getDate(),true)+'<small>Фиолетовый — занятие · Мятный — завершено</small></div>'+btn('Импорт JSON','upload.click()')}
+function cycles(){return '<h1>Циклы</h1>'+db.cycles.map((x,i)=>btn(esc(x.p.goal)+' · '+(x.p.cycleId==='preview'?'Демонстрация':fmt(x.p.sessions[0].date,{day:'numeric',month:'short',year:'numeric'})),'activate('+i+')','wide '+(c===x?'primary':''))).join('')+'<div class="panel"><div class="row">'+'<button aria-label="Предыдущий месяц" onclick="move(-1)">←</button>'+fmt(month,{month:'long',year:'numeric'})+'<button aria-label="Следующий месяц" onclick="move(1)">→</button>'+'</div>'+days(month,new Date(date(month).getFullYear(),date(month).getMonth()+1,0).getDate(),true)+'<small>Фиолетовый — занятие · Мятный — завершено</small></div>'+btn('Загрузить программу','upload.click()')}
 function activate(i){db.active=i;openDay(db.cycles[i].p.sessions[0].date)}
 function exportResult(r){
  const actual=rows(r)
@@ -271,8 +299,8 @@ function exportResult(r){
  return result
 }
 function assistantTools(){
- return '<section class="line"><h2>Разбор цикла в ChatGPT</h2><small>Скачай журнал и приложи его к запросу в ChatGPT. Данные остаются на устройстве до отправки вручную.</small>'+
- btn('Скачать JSON и скопировать запрос','prepareAnalysis()','primary wide')+
+ return '<section class="line"><h2>Разбор цикла в ChatGPT</h2><small>Кнопка скачает журнал в JSON и скопирует запрос. Приложи файл к запросу в ChatGPT.</small>'+
+ btn('Подготовить анализ в ChatGPT','prepareAnalysis()','primary wide')+
  '<div id="copyState" role="status"></div></section>'
 }
 async function prepareAnalysis(){
@@ -307,8 +335,8 @@ function render(){
  $('article').innerHTML=[
  dayView,cycles,
  ()=>'<h1>Упражнения</h1>'+lib.map((e,i)=>btn(esc(e.name)+' · '+esc(e.type),'info('+i+')','wide')).join(''),
- ()=>'<h1>Аналитика</h1><p>История по упражнениям · '+esc(p.goal)+'</p>'+lib.map(e=>{const h=history().filter(a=>a.r.exerciseId===e.id);return h.length?'<div class="panel"><strong>'+esc(e.name)+'</strong>'+h.map(a=>'<div class="line">'+esc(a.date)+' · '+fact(a.r)+'</div>').join('')+'</div>':''}).join('')+(history().length?'':'Нет записей'),
- ()=>'<h1>Меню</h1><div class="panel"><h2>'+esc(p.goal)+'</h2>Данные хранятся в этом браузере. Экспорт включает только выбранный цикл.'+btn('Импорт программы JSON','upload.click()','primary wide')+btn('Экспорт журнала JSON','exportJournal()','wide')+assistantTools()+'</div>'
+ ()=>'<h1>Аналитика</h1><p>История по упражнениям · '+esc(p.goal)+'</p>'+lib.map(e=>{const h=history().filter(a=>a.r.exerciseId===e.id);return h.length?'<div class="panel"><strong>'+esc(e.name)+'</strong>'+h.map(a=>'<div class="line">'+esc(a.date)+' · '+fact(a.r)+'</div>').join('')+'</div>':''}).join('')+(history().length?'':'Запиши первую тренировку, чтобы начать отслеживать прогресс.'),
+ ()=>'<h1>Меню</h1><div class="panel"><h2>'+esc(p.goal)+'</h2>Данные хранятся в этом браузере. Экспорт включает только выбранный цикл.'+btn('Загрузить программу','upload.click()','primary wide')+btn('Экспортировать журнал','exportJournal()','wide')+assistantTools()+'</div>'
  ][tab]()
 }
 function validPlan(x){
